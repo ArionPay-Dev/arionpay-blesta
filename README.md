@@ -2,11 +2,11 @@
 
 Accept crypto payments (Bitcoin, USDT, Litecoin, Ethereum, TRON and more) in Blesta through [ArionPay](https://arionpay.com). The money goes straight to your own wallet: ArionPay never holds it.
 
-For Blesta 5 with PHP 7.4 or newer (cURL needed). Version 1.0.0.
+For Blesta 5 with PHP 7.4 or newer (cURL needed). Version 1.0.1.
 
 ## Install
 
-1. Unzip `arionpay-blesta-1.0.0.zip` in the Blesta main folder. It adds `components/gateways/nonmerchant/arionpay/`.
+1. Unzip `arionpay-blesta-1.0.1.zip` in the Blesta main folder. It adds `components/gateways/nonmerchant/arionpay/`.
 2. In Blesta admin, go to *Settings > Company > Payment Gateways > Available*, find **ArionPay (crypto)** and press **Install**.
 3. Fill in the settings (see below), tick the currencies you take, and save.
 
@@ -47,6 +47,10 @@ Also check, in your ArionPay store settings, that **Old ArionPay (v1) integratio
 - Refunds are made from your own wallet. Then record the refund in Blesta by hand.
 - The gateway sends ArionPay the client number, invoice numbers, amount and currency. It does not send the client's name or email.
 - Details of every update are in *Tools > Logs > Gateway*. Keys and secrets are never written there.
+
+## Changes
+
+- **1.0.1**: In test mode, payments of test invoices are confirmed by the webhook again. Since ArionPay 2.0.78 their webhooks carry `"test": true`, and the gateway took them for "Send test webhook" events and ignored them. A webhook of a test invoice while the gateway is in live mode is now answered 200 and written to the log (it was 409, which ArionPay retries for 3 days and then counts as failed). Nothing is paid, as before.
 
 ## Build from source
 

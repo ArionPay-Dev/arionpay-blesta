@@ -147,8 +147,13 @@ class Arionpay extends NonmerchantGateway
         }
         $this->log('arionpay', json_encode($this->logFields($event['data']['invoice'], $event['type'])), 'input', true);
 
-        if (\ArionPay\Webhook::isTestEvent($event) || !in_array($event['type'], \ArionPay\Webhook::EVENT_TYPES, true)) {
-            return null; // "Send test webhook" events describe a made-up invoice; unknown types change nothing
+        // "Send test webhook" events (ids evt_test_... and inv_test_...) describe a made-up invoice; unknown types change
+        // nothing. Not the top-level "test" flag: since ArionPay 2.0.78 real events of test invoices carry it too, and in
+        // test mode those still pay (in live mode a test invoice is refused in transactionFor(): the mode is read every time).
+        $sample = strpos((string) $event['id'], 'evt_test_') === 0
+            || strpos((string) (isset($event['data']['invoice']['id']) ? $event['data']['invoice']['id'] : ''), 'inv_test_') === 0;
+        if ($sample || !in_array($event['type'], \ArionPay\Webhook::EVENT_TYPES, true)) {
+            return null;
         }
         return $this->transactionFor($event['type'], $event['data']['invoice'], true);
     }
@@ -189,6 +194,12 @@ class Arionpay extends NonmerchantGateway
         $metadata = isset($remote['metadata']) && is_array($remote['metadata']) ? $remote['metadata'] : [];
         if (!isset($metadata['blesta_client_id'], $metadata['blesta_amount'], $metadata['blesta_currency'])) {
             return null; // made in the ArionPay dashboard, a payment link or another system on the same store
+        }
+        if (!empty($remote['test']) && !$this->isTestMode()) {
+            // Anyone can pay a test invoice with pretend money on its checkout page. The gateway is now in live mode:
+            // nothing is recorded. Answered as received (not an error ArionPay would retry for 3 days), noted in the log.
+            $this->log('arionpay', json_encode(['invoice' => $remote['id'] ?? '', 'error' => 'TEST invoice (paid with pretend money, no real payment) and this gateway is now in live mode: NOT recorded']), 'input', false);
+            return null;
         }
         if ((bool) (isset($remote['test']) ? $remote['test'] : false) !== $this->isTestMode()) {
             $this->log('arionpay', json_encode(['invoice' => $remote['id'] ?? '', 'error' => 'test/live mode differs from this gateway']), 'input', false);

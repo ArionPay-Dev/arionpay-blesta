@@ -11,7 +11,7 @@ Thank you for testing! Everything below uses **test mode**: no real money moves.
 
 ## 1. Install (5 minutes)
 
-1. Unzip `arionpay-blesta-1.0.0.zip` in the Blesta main folder. It adds `components/gateways/nonmerchant/arionpay/`.
+1. Unzip `arionpay-blesta-1.0.1.zip` in the Blesta main folder. It adds `components/gateways/nonmerchant/arionpay/`.
 2. *Settings > Company > Payment Gateways > Available*: install **ArionPay (crypto)**.
    *Expected:* the ArionPay logo and the settings form.
 3. Type something wrong in **API key** (for example `abc`) and save.
@@ -84,7 +84,7 @@ Untick **Test mode**, connect a real wallet in ArionPay, and pay a small invoice
 
 For each step: OK, or what happened instead. If something went wrong, please include:
 
-- Blesta version, PHP version, and the gateway version (1.0.0)
+- Blesta version, PHP version, and the gateway version (1.0.1)
 - the matching entries from *Tools > Logs > Gateway* (they never contain keys)
 - anything in Blesta's error log, or the PHP error log, from that time
 - a screenshot of the page with the problem
